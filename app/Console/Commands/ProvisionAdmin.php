@@ -17,7 +17,8 @@ class ProvisionAdmin extends Command
      *
      * @var string
      */
-    protected $signature = 'admin:provision {--name=} {--username=} {--email=}';
+    protected $signature = 'admin:provision {--name=} {--username=} {--email=}
+        {--if-missing : Exit successfully without changes when an administrator already exists}';
 
     /**
      * The console command description.
@@ -39,6 +40,12 @@ class ProvisionAdmin extends Command
         }
 
         if ($existingCount === 1) {
+            if ($this->option('if-missing')) {
+                $this->info('An administrator account already exists. Skipping provisioning.');
+
+                return 0;
+            }
+
             $this->error('An administrator account already exists. Provisioning is disabled.');
 
             return 1;
@@ -91,6 +98,12 @@ class ProvisionAdmin extends Command
                 ]);
             }, attempts: 3);
         } catch (\LogicException $exception) {
+            if ($this->option('if-missing') && Admin::withTrashed()->count() === 1) {
+                $this->info('An administrator account already exists. Skipping provisioning.');
+
+                return 0;
+            }
+
             $this->error($exception->getMessage().' Provisioning is blocked.');
 
             return 1;

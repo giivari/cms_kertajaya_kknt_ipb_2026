@@ -1,0 +1,41 @@
+# Secrets and local environment files
+.env
+.env.*
+!.env.example
+auth.json
+.guardrails.local.json
+pg.zip
+
+# VCS and editor metadata
+.git
+.github
+.idea
+.vscode
+.cursor
+.codex
+.zed
+
+# Dependencies are installed inside the image
+node_modules
+vendor
+
+# Build output and local-only public paths are recreated in the image
+public/build
+public/hot
+public/storage
+
+# Runtime state must never be baked into the image
+storage/logs/*
+storage/testing
+storage/app/*
+storage/framework/cache/*
+storage/framework/sessions/*
+storage/framework/testing/*
+storage/framework/views/*
+storage/pail
+bootstrap/cache/*.php
+
+# Test suite and tooling not needed at runtime
+tests
+.phpunit.cache
+.phpunit.result.cache

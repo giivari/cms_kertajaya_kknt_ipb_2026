@@ -14,6 +14,9 @@ return Application::configure(basePath: dirname(__DIR__))
         health: '/up',
     )
     ->withMiddleware(function (Middleware $middleware): void {
+        // Render terminates TLS at its proxy; trust forwarded headers so
+        // generated URLs, secure cookies, and client IPs reflect HTTPS.
+        $middleware->trustProxies(at: '*');
         $middleware->append(SecurityHeaders::class);
         $middleware->append(AddExportDownloadSecurityHeaders::class);
         $middleware->group('admin.security', [
