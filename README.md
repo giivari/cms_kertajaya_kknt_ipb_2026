@@ -1,20 +1,26 @@
-# Village CMS Desa Kertajaya
+# Village CMS — Desa Kertajaya
 
-CMS satu desa/satu Admin berbasis Laravel 12, PostgreSQL, Filament 4, Livewire, Blade, dan Tailwind. Modul aktif mencakup halaman, berita, galeri, lokasi, dokumen terkelola (PDF, Word, Excel), pesan kontak, media, navigasi, preview, dan ekspor Admin.
+CMS website resmi **Desa Kertajaya** (KKNT IPB 2026) berbasis **Laravel 12**, **PostgreSQL**, **Filament 4**, **Livewire**, **Blade**, dan **Tailwind CSS 4**.
 
-**Status P9: CLOSURE AUDIT COMPLETE — MATERIAL DEFECTS REMAIN.** Suite P9: **434 lulus, 0 gagal, 2.688 assertion, 91,45 detik** pada PostgreSQL disposable. Pemeriksaan caller aktif menemukan transaksi parent/child Page belum mencakup satu logical save; tes yang lulus memasok transaksi sendiri. F22/F34 dibuka kembali, bersama gap consumer settings F24 dan audit events F30. Baca [laporan closure](docs/FINAL_REMEDIATION_CLOSURE_2026-09-25.md), [traceability requirement](docs/REQUIREMENT_TRACEABILITY.md), dan [status proyek](docs/PROJECT_STATE.md). Rilis belum disetujui; gate browser, origin legacy, format, operasi, dan keputusan pemilik tetap berlaku.
+- **Website Live:** https://desakertajaya.web.id
+- **Panel Admin (default):** `/desa-dashboard` (autentikasi single-Admin dengan MFA TOTP wajib)
 
-## Memulai dengan aman
+## Fitur Utama
+- **Halaman Dinamis (Page Builder):** 11 komponen modular (`heading`, `rich_text`, `image`, `gallery`, `statistics`, `video`, `map`, `documents`, `cta_button`, `card_grid`, `contact_block`) + pratinjau terisolasi.
+- **Konten Desa:** Berita & kategori, Galeri album, Dokumen publik (PDF/Word/Excel), Peta & lokasi penting (Leaflet), Navigasi menu, Pengaturan website, serta Kotak masuk pesan kontak warga (dilindungi Turnstile & rate limit).
+- **Keamanan & Media:** Penyimpanan original media privat, delivery derivative & dokumen terkontrol, watermarking & verifikasi checksum gambar, audit log, serta ekspor tabel Admin (CSV/XLSX/PDF).
 
-- Instalasi baru pada database **kosong**: [deployment — Fresh install](docs/DEPLOYMENT_GUIDE.md).
-- Memperbarui instalasi yang sudah berisi data: [deployment — Update](docs/DEPLOYMENT_GUIDE.md).
-- Pengembangan lokal: [LOCAL_DEVELOPMENT](docs/LOCAL_DEVELOPMENT.md) dan [DEVELOPER_SAFETY](docs/DEVELOPER_SAFETY.md).
-- Pemulihan: [RECOVERY](docs/operations/RECOVERY.md). Database, berkas, kunci, identitas instalasi, dan konfigurasi harus diperlakukan sebagai satu unit.
+## Mulai Cepat & Dokumentasi
+- **Konteks Proyek & Invarian:** [CONTEXT.md](CONTEXT.md)
+- **Aturan Kerja AI / Kontributor:** [AGENTS.md](AGENTS.md)
+- **Arsitektur Sistem:** [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md)
+- **Peta Codebase:** [docs/CODEBASE-MAP.md](docs/CODEBASE-MAP.md)
+- **Panduan Frontend & Tema:** [docs/FRONTEND.md](docs/FRONTEND.md)
+- **Deployment (Docker & Render):** [docs/DEPLOY.md](docs/DEPLOY.md)
+- **Pengembangan Lokal & Maintenance:** [docs/MAINTENANCE.md](docs/MAINTENANCE.md)
+- **Riwayat Perubahan:** [docs/CHANGELOG.md](docs/CHANGELOG.md)
+- **Kebijakan Keamanan:** [SECURITY.md](SECURITY.md)
 
-Jangan memakai `migrate:fresh`, menghapus database/media, atau menjalankan `key:generate` pada update atau recovery. Script Composer `setup` dan `post-create-project-cmd` bukan prosedur update; keduanya memuat inisialisasi yang hanya masuk akal pada instalasi baru.
-
-## Kontrak operasi
-
-[Prasyarat runtime](docs/operations/RUNTIME_PREREQUISITES.md) · [worker dan scheduler](docs/operations/QUEUE_AND_SCHEDULER.md) · [ekspor](docs/operations/EXPORTS.md) · [preview](docs/operations/PREVIEW.md) · [cutover media legacy](docs/operations/MEDIA_LEGACY_CUTOVER.md) · [inventaris dokumen](docs/DOCUMENT_STATUS.md)
-
-Original media privat; derivative publik dan dokumen melalui route terkontrol. Preview bukan autosave atau publikasi. Pesan kontak saat ini masuk ke inbox Admin tanpa email otomatis; keputusan produk D10 masih menunggu pemilik. Watermark PDF ditunda, tanpa mengurangi dukungan dokumen PDF.
+## Catatan Keselamatan
+- Jangan menjalankan `migrate:fresh`, `key:generate`, `village:install-id`, atau `composer run setup` pada instalasi yang sudah berisi data.
+- Semua eksekusi test dan build lokal wajib melalui wrapper `scripts/guardrails/safe-test.ps1` dan `scripts/guardrails/safe-build.ps1`.
