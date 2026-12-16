@@ -4,15 +4,19 @@ namespace Tests\Feature;
 
 use App\Filament\Livewire\SecureDatabaseNotifications;
 use App\Filament\Pages\Auth\EditProfile;
+use App\Filament\Pages\Auth\Login;
 use App\Filament\Pages\MyProfile;
 use App\Filament\Resources\Pages\PageResource;
 use App\Models\Admin;
+use App\Services\TurnstileVerifier;
 use Filament\Auth\MultiFactor\App\AppAuthentication;
 use Filament\Facades\Filament;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 use Livewire\Livewire;
+use PragmaRX\Google2FA\Google2FA;
 use Tests\TestCase;
 
 class AdminMfaGateTest extends TestCase
@@ -78,6 +82,51 @@ class AdminMfaGateTest extends TestCase
             ->assertHasNoErrors();
 
         $this->assertNotNull(DB::table('notifications')->where('id', $notificationId)->value('read_at'));
+    }
+
+    public function test_mfa_login_does_not_revalidate_single_use_turnstile_on_otp_step(): void
+    {
+        $secret = AppAuthentication::make()->generateSecret();
+        $admin = Admin::factory()->create([
+            'username' => 'admin_mfa_turnstile',
+            'password' => 'StrongPass!2026',
+            'app_authentication_secret' => $secret,
+            'force_password_change' => false,
+        ]);
+
+        // Simulate Cloudflare Turnstile single-use token semantics:
+        // first verify succeeds, any reuse of the same token fails.
+        $verifyCalls = 0;
+        $this->app->instance(TurnstileVerifier::class, new class($verifyCalls) extends TurnstileVerifier
+        {
+            public function __construct(private int &$calls) {}
+
+            public function verify(?string $token, ?string $ip = null): bool
+            {
+                $this->calls++;
+
+                return $this->calls === 1 && $token === 'single-use-turnstile-token';
+            }
+        });
+
+        $otpCode = (new Google2FA())->getCurrentOtp($secret);
+
+        Livewire::test(Login::class)
+            ->fillForm([
+                'username' => $admin->username,
+                'password' => 'StrongPass!2026',
+                'captcha' => 'single-use-turnstile-token',
+            ])
+            ->call('authenticate')
+            ->assertHasNoFormErrors()
+            ->assertSet('userUndertakingMultiFactorAuthentication', fn ($value) => filled($value))
+            ->set('data.multiFactor.app.code', $otpCode)
+            ->call('authenticate')
+            ->assertHasNoErrors()
+            ->assertRedirect();
+
+        $this->assertSame(1, $verifyCalls);
+        $this->assertAuthenticatedAs($admin, 'web');
     }
 
     private function adminWithoutMfa(): Admin

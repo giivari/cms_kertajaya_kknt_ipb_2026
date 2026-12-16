@@ -96,7 +96,8 @@ class Login extends BaseLogin
             ->components([
                 $this->getEmailFormComponent(),
                 $this->getPasswordFormComponent(),
-                Turnstile::make('captcha'),
+                Turnstile::make('captcha')
+                    ->hidden(fn (): bool => filled($this->userUndertakingMultiFactorAuthentication)),
             ]);
     }
 
