@@ -2,9 +2,11 @@
 
 namespace App\Services;
 
+use App\Models\Media;
 use App\Models\WebsiteSetting;
-use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Cache;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Log;
 
 class SettingsService
 {
@@ -84,5 +86,32 @@ class SettingsService
                 }
             });
         });
+    }
+
+    public static function resolveFaviconUrl(): ?string
+    {
+        try {
+            $faviconId = self::get('favicon');
+
+            if (! $faviconId) {
+                return null;
+            }
+
+            $faviconMedia = Media::find($faviconId);
+
+            if ($faviconMedia && $faviconMedia->invisible_watermark_status?->value === 'verified') {
+                $faviconDerivative = $faviconMedia->getPublicDerivative('thumbnail');
+
+                if ($faviconDerivative) {
+                    return $faviconMedia->url;
+                }
+            }
+        } catch (\Throwable $e) {
+            Log::warning('Failed to resolve admin panel favicon URL.', [
+                'exception' => $e->getMessage(),
+            ]);
+        }
+
+        return null;
     }
 }

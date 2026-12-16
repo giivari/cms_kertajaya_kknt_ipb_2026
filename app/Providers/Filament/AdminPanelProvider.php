@@ -56,21 +56,7 @@ class AdminPanelProvider extends PanelProvider
             )
             ->brandLogo(fn () => view('filament.brand.sidebar-logo'))
             ->defaultAvatarProvider(LocalInitialsAvatarProvider::class)
-            ->favicon(fn () => (function() {
-                $faviconId = \App\Services\SettingsService::get('favicon');
-                if ($faviconId) {
-                    try {
-                        $faviconMedia = \App\Models\Media::find($faviconId);
-                        if ($faviconMedia && $faviconMedia->invisible_watermark_status?->value === 'verified') {
-                            $faviconDerivative = $faviconMedia->getPublicDerivative('thumbnail');
-                            if ($faviconDerivative) {
-                                return $faviconMedia->url;
-                            }
-                        }
-                    } catch (\Exception $e) {}
-                }
-                return null;
-            })())
+            ->favicon(fn (): ?string => \App\Services\SettingsService::resolveFaviconUrl())
             ->icons([
                 PanelsIconAlias::SIDEBAR_COLLAPSE_BUTTON => Heroicon::OutlinedBars3,
                 PanelsIconAlias::SIDEBAR_COLLAPSE_BUTTON_RTL => Heroicon::OutlinedBars3,

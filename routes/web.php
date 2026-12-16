@@ -1,6 +1,8 @@
 <?php
 
 use App\Http\Controllers\Admin\AdminPdfExportDownloadController;
+use App\Http\Controllers\Admin\MediaOriginalController;
+use App\Http\Controllers\Admin\PreviewAssetController;
 use App\Http\Controllers\Admin\PreviewController;
 use App\Http\Controllers\PageController;
 use App\Http\Controllers\Public\ContactController;
@@ -13,11 +15,6 @@ use App\Http\Controllers\Public\SearchController;
 use App\Http\Controllers\Public\SitemapController;
 use App\Http\Controllers\PublicController;
 use Illuminate\Support\Facades\Route;
-
-Route::get(config('village.admin_path', 'desa-dashboard').'/media/{media}/original', \App\Http\Controllers\Admin\MediaOriginalController::class)
-    ->whereNumber('media')
-    ->name('admin.media.original')
-    ->middleware('admin.security');
 
 Route::get('/', [PublicController::class, 'index'])->name('home');
 Route::get('/sitemap.xml', SitemapController::class)->name('sitemap');
@@ -57,19 +54,23 @@ Route::prefix('kontak')->name('public.contact.')->group(function () {
     Route::post('/', [ContactController::class, 'store'])->name('store')->middleware('throttle:contact-submissions');
 });
 
-Route::get(config('village.admin_path', 'desa-dashboard') . '/preview-shell/{token}', [PreviewController::class, 'shell'])
-    ->name('admin.preview.shell')
-    ->middleware('admin.security');
+Route::prefix(config('village.admin_path', 'desa-dashboard'))
+    ->middleware('admin.security')
+    ->group(function () {
+        Route::get('/media/{media}/original', MediaOriginalController::class)
+            ->whereNumber('media')
+            ->name('admin.media.original');
 
-Route::get(config('village.admin_path', 'desa-dashboard') . '/preview/{token}', [PreviewController::class, 'show'])
-    ->name('admin.preview.show')
-    ->middleware('admin.security');
+        Route::get('/preview-shell/{token}', [PreviewController::class, 'shell'])
+            ->name('admin.preview.shell');
 
-Route::get(config('village.admin_path', 'desa-dashboard') . '/preview/{token}/assets/{assetToken}', [\App\Http\Controllers\Admin\PreviewAssetController::class, 'show'])
-    ->name('admin.preview.asset')
-    ->middleware('admin.security');
+        Route::get('/preview/{token}', [PreviewController::class, 'show'])
+            ->name('admin.preview.show');
 
-Route::get(config('village.admin_path', 'desa-dashboard').'/exports/pdf/{export}', AdminPdfExportDownloadController::class)
-    ->whereNumber('export')
-    ->name('admin.exports.pdf.download')
-    ->middleware('admin.security');
+        Route::get('/preview/{token}/assets/{assetToken}', [PreviewAssetController::class, 'show'])
+            ->name('admin.preview.asset');
+
+        Route::get('/exports/pdf/{export}', AdminPdfExportDownloadController::class)
+            ->whereNumber('export')
+            ->name('admin.exports.pdf.download');
+    });
