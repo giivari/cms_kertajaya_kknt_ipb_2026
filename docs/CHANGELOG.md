@@ -2,9 +2,11 @@
 
 Ringkasan kronologis tonggak pengembangan, keputusan pemilik, dan rilis utama.
 
-## 2026-12 — Konsolidasi Branch & Standarisasi Dokumentasi
-- Menggabungkan seluruh branch lokal ke satu cabang tunggal `main` (termasuk setup Docker PHP 8.4 untuk Render).
+## 2026-12 — Konsolidasi Branch, Standarisasi Dokumentasi & Hotfix 2FA
+- Menggabungkan seluruh branch ke satu cabang tunggal `main` (lokal & GitHub) dan mengarahkan deployment Wasmer ke `main`.
 - Menstandarisasi dokumen governance (`AGENTS.md`, `CLAUDE.md`, `CONTEXT.md`, `SECURITY.md`, `README.md`) dan mengganti dokumentasi historis `docs/` dengan 6 dokumen aktif (`ARCHITECTURE`, `CODEBASE-MAP`, `FRONTEND`, `DEPLOY`, `MAINTENANCE`, `CHANGELOG`).
+- Membersihkan dead code & orphan views, mengekstrak resolver favicon ke `SettingsService`, dan merapikan grup route admin (`178e7b9`).
+- Memperbaiki revalidasi token Turnstile *single-use* pada tahap OTP 2FA Filament di `Login.php` beserta regression test (`faf5824`).
 
 ## 2026-11-22 — Go-Live Render & Docker PHP 8.4 (`af822f8`)
 - Menambahkan multi-stage `Dockerfile` (Composer -> Node 22 Vite -> PHP 8.4 Apache + OPcache) dan `docker/entrypoint.sh` fail-closed.

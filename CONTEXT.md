@@ -2,7 +2,7 @@
 
 ## 1. Ringkasan & Stack
 - **village-cms**: CMS website resmi **Desa Kertajaya** (KKNT IPB 2026), arsitektur satu desa / satu Admin. Live di `https://desakertajaya.web.id` (repo: `giivari/cms_kertajaya_kknt_ipb_2026`). Bahasa UI & dokumen: Indonesia.
-- **Stack**: PHP 8.4 (Docker runtime; composer `^8.3`), Laravel 12, PostgreSQL (`pdo_pgsql`), Filament 4, Livewire, Blade, Tailwind CSS 4 (`@tailwindcss/vite`), Vite 8, Leaflet, TCPDF, Intervention Image 4, Mews Purifier. Deploy via Docker + Render (Apache + OPcache).
+- **Stack**: PHP 8.4 (Docker runtime; composer `^8.3`), Laravel 12, PostgreSQL (`pdo_pgsql`), Filament 4, Livewire, Blade, Tailwind CSS 4 (`@tailwindcss/vite`), Vite 8, Leaflet, TCPDF, Intervention Image 4, Mews Purifier. Deploy via Docker + Wasmer (Apache + OPcache).
 - **Aturan kerja agen**: ikuti [AGENTS.md](AGENTS.md) (aturan universal, guardrail wajib, dan format `Completion Report`).
 
 ## 2. Struktur Direktori
@@ -11,7 +11,7 @@
 - `app/Services/` & `app/Support/` — Logika inti: media lifecycle & delivery, watermarking & verifikasi, document delivery & policy, Page Builder, navigasi, settings, preview store, ekspor CSV/XLSX/PDF, Turnstile, audit log.
 - `app/Models/`, `app/Enums/`, `app/Policies/`, `app/Rules/`, `app/Jobs/` — Model Eloquent (`Admin`, bukan `User`), enum domain (`ComponentType`, `PageStatus`, `MediaProcessingStatus`, dll.), otorisasi, validasi upload aman, dan job ekspor/media.
 - `resources/views/`, `resources/css/`, `resources/js/` — Template Blade publik & komponen Page Builder (`views/pages/components/`), tema Filament (`css/filament/admin/theme.css`), Leaflet maps & admin location picker.
-- `docker/` & `Dockerfile` — Build multi-stage (Composer -> Node 22 Vite -> PHP 8.4 Apache) dan `docker/entrypoint.sh` untuk Render.
+- `docker/` & `Dockerfile` — Build multi-stage (Composer -> Node 22 Vite -> PHP 8.4 Apache) dan `docker/entrypoint.sh` untuk Wasmer/Docker.
 - `scripts/guardrails/` — Wrapper wajib `safe-test.ps1` dan `safe-build.ps1` beserta validator staged files & test DB.
 - `tests/` — 84 file tes Pest/PHPUnit (feature & unit) berjalan pada PostgreSQL disposable.
 
@@ -56,6 +56,6 @@ powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\scripts\guardrails\saf
 | `docs/CODEBASE-MAP.md` | **Baca on-demand** saat mencari lokasi file/fitur; perbarui bila menambah, memindah, atau menghapus modul. |
 | `docs/ARCHITECTURE.md` | Saat butuh memahami arsitektur modul, alur autentikasi/MFA, pipeline media/watermark, Page Builder, preview, atau ekspor. |
 | `docs/FRONTEND.md` | **Wajib baca** sebelum mengubah Blade views, komponen Page Builder, CSS/Tailwind, tema Filament, atau Leaflet JS. |
-| `docs/DEPLOY.md` | Saat mengubah `Dockerfile`, `docker/entrypoint.sh`, environment variables, Render deploy, atau prosedur update produksi. |
+| `docs/DEPLOY.md` | Saat mengubah `Dockerfile`, `docker/entrypoint.sh`, environment variables, deploy Wasmer, atau prosedur update produksi. |
 | `docs/MAINTENANCE.md` | Panduan pengembangan lokal, guardrail test/build, worker/scheduler, backup/recovery, dan pemulihan MFA operator. |
 | `docs/CHANGELOG.md` | Untuk melihat ringkasan riwayat rilis, keputusan pemilik (D01–D15), dan perubahan besar proyek. |

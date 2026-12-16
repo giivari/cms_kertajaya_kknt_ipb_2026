@@ -1,6 +1,6 @@
-# Panduan Deployment — `village-cms` (Docker & Render)
+# Panduan Deployment — `village-cms` (Docker & Wasmer)
 
-Website produksi live di **https://desakertajaya.web.id** berjalan menggunakan container Docker (`PHP 8.4 + Apache`) pada Render dengan database PostgreSQL.
+Website produksi live di **https://desakertajaya.web.id** berjalan menggunakan container Docker (`PHP 8.4 + Apache`) pada **Wasmer** (tracking branch `main`) dengan database PostgreSQL.
 
 ## 1. Arsitektur Build Docker (`Dockerfile`)
 Build menggunakan 3 stage:
@@ -21,7 +21,7 @@ Entrypoint berjalan dengan `set -eu` (*fail-closed*):
 5. **Seed opsional:** jika `RUN_SEED_ON_BOOT=true`, hanya menjalankan `KertajayaSeeder` bila tabel `news`, `pages`, dan `locations` masih kosong.
 6. Menyerahkan kembali kepemilikan `storage/` & `bootstrap/cache/` ke `www-data`, lalu `exec apache2-foreground`.
 
-## 3. Environment Variables Wajib (Diatur via Secret Manager / Render)
+## 3. Environment Variables Wajib (Diatur via Secret Manager / Wasmer)
 - **Aplikasi:** `APP_ENV=production`, `APP_DEBUG=false`, `APP_URL=https://desakertajaya.web.id`, `APP_KEY`, `INSTALLATION_ID`, `ADMIN_PATH` (default `desa-dashboard`).
 - **Database:** `DB_CONNECTION=pgsql` + kredensial PostgreSQL (`DATABASE_URL` atau `DB_HOST`/`DB_PORT`/`DB_DATABASE`/`DB_USERNAME`/`DB_PASSWORD`).
 - **Keamanan & Media:** `WATERMARK_SIGNING_KEY`, konfigurasi Cloudflare Turnstile (`TURNSTILE_SITE_KEY`, `TURNSTILE_SECRET_KEY`), `SESSION_DRIVER=database`, `QUEUE_CONNECTION=database`.
